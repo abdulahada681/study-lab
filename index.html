@@ -1,0 +1,906 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="UTF-8" />
+	<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+	<title>Math Study Lab</title>
+	<style>
+		:root {
+			--bg: #07111f;
+			--panel: rgba(12, 21, 40, 0.78);
+			--panel-strong: rgba(16, 27, 51, 0.92);
+			--line: rgba(255, 255, 255, 0.1);
+			--text: #eef4ff;
+			--muted: #9eb2d0;
+			--accent: #7cf7d4;
+			--accent-2: #ffbf6b;
+			--accent-3: #7da8ff;
+			--danger: #ff7f9c;
+			--success: #6ef0a6;
+			--shadow: 0 24px 80px rgba(0, 0, 0, 0.35);
+			--radius: 24px;
+		}
+
+		* { box-sizing: border-box; }
+
+		html, body {
+			margin: 0;
+			min-height: 100%;
+			background:
+				radial-gradient(circle at top left, rgba(125, 168, 255, 0.18), transparent 28%),
+				radial-gradient(circle at 85% 15%, rgba(124, 247, 212, 0.16), transparent 22%),
+				radial-gradient(circle at 50% 100%, rgba(255, 191, 107, 0.11), transparent 28%),
+				linear-gradient(145deg, #06101d 0%, #0c1528 55%, #040913 100%);
+			color: var(--text);
+			font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+			overflow-x: hidden;
+		}
+
+		body::before {
+			content: "";
+			position: fixed;
+			inset: 0;
+			pointer-events: none;
+			background-image: linear-gradient(rgba(255,255,255,0.035) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.035) 1px, transparent 1px);
+			background-size: 34px 34px;
+			mask-image: linear-gradient(to bottom, rgba(0,0,0,0.45), transparent 90%);
+			opacity: 0.4;
+		}
+
+		.wrap {
+			width: min(1200px, calc(100% - 24px));
+			margin: 0 auto;
+			padding: 22px 0 34px;
+			position: relative;
+			z-index: 1;
+		}
+
+		.hero {
+			display: grid;
+			grid-template-columns: 1.4fr 0.9fr;
+			gap: 18px;
+			align-items: stretch;
+			margin-bottom: 18px;
+		}
+
+		.brand-card, .stat-card, .quiz-card, .side-card {
+			background: var(--panel);
+			border: 1px solid var(--line);
+			border-radius: var(--radius);
+			box-shadow: var(--shadow);
+			backdrop-filter: blur(18px);
+		}
+
+		.brand-card {
+			padding: 28px;
+			position: relative;
+			overflow: hidden;
+			isolation: isolate;
+		}
+
+		.brand-card::after {
+			content: "";
+			position: absolute;
+			inset: auto -15% -28% auto;
+			width: 280px;
+			height: 280px;
+			border-radius: 50%;
+			background: radial-gradient(circle, rgba(124,247,212,0.18), rgba(124,247,212,0.02) 64%, transparent 70%);
+			filter: blur(2px);
+			z-index: -1;
+			animation: floaty 10s ease-in-out infinite;
+		}
+
+		.eyebrow {
+			display: inline-flex;
+			align-items: center;
+			gap: 8px;
+			padding: 8px 12px;
+			border-radius: 999px;
+			background: rgba(124, 247, 212, 0.12);
+			color: var(--accent);
+			font-size: 12px;
+			letter-spacing: 0.12em;
+			text-transform: uppercase;
+		}
+
+		h1 {
+			margin: 16px 0 10px;
+			font-size: clamp(2.2rem, 5vw, 4.6rem);
+			line-height: 0.95;
+			letter-spacing: -0.05em;
+			max-width: 10ch;
+		}
+
+		.lead {
+			max-width: 60ch;
+			color: var(--muted);
+			font-size: 1rem;
+			line-height: 1.7;
+			margin: 0;
+		}
+
+		.hero-ctas {
+			display: flex;
+			flex-wrap: wrap;
+			gap: 10px;
+			margin-top: 20px;
+		}
+
+		button, select, input, textarea {
+			font: inherit;
+		}
+
+		.btn {
+			appearance: none;
+			border: 0;
+			border-radius: 16px;
+			padding: 12px 16px;
+			color: #04111a;
+			background: linear-gradient(135deg, var(--accent), #bdfae8);
+			font-weight: 700;
+			cursor: pointer;
+			transition: transform 180ms ease, box-shadow 180ms ease, opacity 180ms ease;
+			box-shadow: 0 12px 30px rgba(124, 247, 212, 0.24);
+		}
+
+		.btn:hover { transform: translateY(-2px); }
+		.btn:active { transform: translateY(0); }
+
+		.btn.secondary {
+			color: var(--text);
+			background: rgba(255,255,255,0.06);
+			border: 1px solid var(--line);
+			box-shadow: none;
+		}
+
+		.btn.ghost {
+			color: var(--text);
+			background: transparent;
+			border: 1px solid rgba(255,255,255,0.12);
+			box-shadow: none;
+		}
+
+		.stats-grid {
+			display: grid;
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+			gap: 12px;
+		}
+
+		.stat-card {
+			padding: 18px;
+			display: grid;
+			gap: 8px;
+			align-content: start;
+			min-height: 118px;
+			position: relative;
+			overflow: hidden;
+		}
+
+		.stat-card::before {
+			content: "";
+			position: absolute;
+			inset: 0;
+			background: linear-gradient(135deg, rgba(125,168,255,0.12), transparent 50%, rgba(124,247,212,0.06));
+			opacity: 0.75;
+			pointer-events: none;
+		}
+
+		.stat-label { color: var(--muted); font-size: 0.84rem; }
+		.stat-value { font-size: 2rem; font-weight: 800; letter-spacing: -0.04em; }
+		.stat-note { color: var(--muted); font-size: 0.92rem; }
+
+		.layout {
+			display: grid;
+			grid-template-columns: minmax(0, 1.45fr) minmax(290px, 0.9fr);
+			gap: 18px;
+			align-items: start;
+		}
+
+		.quiz-card, .side-card { padding: 20px; }
+
+		.quiz-top {
+			display: flex;
+			flex-wrap: wrap;
+			align-items: center;
+			justify-content: space-between;
+			gap: 12px;
+			margin-bottom: 18px;
+		}
+
+		.chip {
+			display: inline-flex;
+			align-items: center;
+			gap: 8px;
+			padding: 8px 12px;
+			border-radius: 999px;
+			font-size: 0.88rem;
+			background: rgba(255,255,255,0.06);
+			border: 1px solid var(--line);
+			color: var(--muted);
+		}
+
+		.progress {
+			flex: 1;
+			min-width: 200px;
+			height: 10px;
+			border-radius: 999px;
+			background: rgba(255,255,255,0.08);
+			overflow: hidden;
+		}
+
+		.progress > span {
+			display: block;
+			height: 100%;
+			width: 0%;
+			border-radius: inherit;
+			background: linear-gradient(90deg, var(--accent-3), var(--accent));
+			transition: width 280ms ease;
+		}
+
+		.question-stage {
+			display: grid;
+			gap: 14px;
+			padding: 18px;
+			border-radius: 22px;
+			background: var(--panel-strong);
+			border: 1px solid var(--line);
+			position: relative;
+			overflow: hidden;
+		}
+
+		.question-stage::after {
+			content: "";
+			position: absolute;
+			inset: auto -20% -30% auto;
+			width: 220px;
+			height: 220px;
+			background: radial-gradient(circle, rgba(255,191,107,0.16), transparent 66%);
+			pointer-events: none;
+		}
+
+		.question {
+			font-size: clamp(1.35rem, 2.5vw, 2.2rem);
+			font-weight: 750;
+			line-height: 1.25;
+			letter-spacing: -0.03em;
+			margin: 0;
+		}
+
+		.meta-row {
+			display: flex;
+			flex-wrap: wrap;
+			gap: 10px;
+		}
+
+		.tag {
+			padding: 8px 11px;
+			border-radius: 999px;
+			background: rgba(255,255,255,0.06);
+			border: 1px solid var(--line);
+			color: var(--muted);
+			font-size: 0.82rem;
+		}
+
+		.answer-row {
+			display: grid;
+			grid-template-columns: minmax(0, 1fr) auto;
+			gap: 10px;
+		}
+
+		.answer-row input, .side-card input, .side-card textarea, .side-card select {
+			width: 100%;
+			border: 1px solid rgba(255,255,255,0.12);
+			background: rgba(255,255,255,0.04);
+			color: var(--text);
+			border-radius: 16px;
+			padding: 14px 14px;
+			outline: none;
+			transition: border-color 180ms ease, transform 180ms ease, background 180ms ease;
+		}
+
+		.answer-row input:focus, .side-card input:focus, .side-card textarea:focus, .side-card select:focus {
+			border-color: rgba(124,247,212,0.5);
+			background: rgba(255,255,255,0.06);
+		}
+
+		.actions {
+			display: flex;
+			flex-wrap: wrap;
+			gap: 10px;
+		}
+
+		.message {
+			min-height: 24px;
+			font-size: 0.98rem;
+			color: var(--muted);
+		}
+
+		.message.good { color: var(--success); }
+		.message.bad { color: var(--danger); }
+		.message.info { color: #d2ddf4; }
+
+		.panel-stack {
+			display: grid;
+			gap: 14px;
+		}
+
+		.side-card h2, .side-card h3 {
+			margin: 0 0 10px;
+			letter-spacing: -0.03em;
+		}
+
+		.helper-text {
+			color: var(--muted);
+			font-size: 0.95rem;
+			line-height: 1.6;
+			margin: 0 0 12px;
+		}
+
+		.formula-list {
+			display: grid;
+			gap: 10px;
+		}
+
+		.formula {
+			padding: 12px 14px;
+			border-radius: 18px;
+			background: rgba(255,255,255,0.05);
+			border: 1px solid rgba(255,255,255,0.08);
+		}
+
+		.formula strong { display: block; margin-bottom: 6px; }
+		.formula span { color: var(--muted); font-size: 0.94rem; line-height: 1.55; }
+
+		.solution-box {
+			padding: 14px;
+			border-radius: 18px;
+			border: 1px solid rgba(124,247,212,0.16);
+			background: linear-gradient(180deg, rgba(124,247,212,0.08), rgba(255,255,255,0.03));
+			line-height: 1.65;
+			color: #dce8f8;
+			display: none;
+		}
+
+		.solution-box.show { display: block; animation: rise 260ms ease; }
+
+		.tiny-grid {
+			display: grid;
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+			gap: 12px;
+		}
+
+		.mini-tool {
+			padding: 14px;
+			border-radius: 18px;
+			background: rgba(255,255,255,0.04);
+			border: 1px solid rgba(255,255,255,0.08);
+			display: grid;
+			gap: 10px;
+		}
+
+		.mini-tool .result {
+			min-height: 22px;
+			color: var(--accent);
+			font-weight: 700;
+		}
+
+		.history {
+			display: grid;
+			gap: 10px;
+			max-height: 300px;
+			overflow: auto;
+			padding-right: 4px;
+		}
+
+		.history-item {
+			padding: 12px 14px;
+			border-radius: 16px;
+			background: rgba(255,255,255,0.04);
+			border: 1px solid rgba(255,255,255,0.08);
+			color: var(--muted);
+			animation: rise 240ms ease;
+		}
+
+		.history-item strong { color: var(--text); display: block; margin-bottom: 4px; }
+
+		.footer-note {
+			margin-top: 16px;
+			color: var(--muted);
+			font-size: 0.88rem;
+		}
+
+		.hidden { display: none !important; }
+
+		@keyframes rise {
+			from { opacity: 0; transform: translateY(8px); }
+			to { opacity: 1; transform: translateY(0); }
+		}
+
+		@keyframes floaty {
+			0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+			50% { transform: translate3d(-16px, -14px, 0) scale(1.03); }
+		}
+
+		@media (max-width: 980px) {
+			.hero, .layout { grid-template-columns: 1fr; }
+			.stats-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+		}
+
+		@media (max-width: 720px) {
+			.wrap { width: min(100% - 18px, 1200px); padding-top: 12px; }
+			.brand-card, .quiz-card, .side-card { padding: 16px; }
+			.stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+			.answer-row, .tiny-grid { grid-template-columns: 1fr; }
+			.quiz-top { align-items: stretch; }
+			.progress { order: 3; width: 100%; }
+		}
+
+		@media (prefers-reduced-motion: reduce) {
+			*, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+		}
+	</style>
+</head>
+<body>
+	<main class="wrap">
+		<section class="hero">
+			<article class="brand-card">
+				<div class="eyebrow">Study smarter, not just faster</div>
+				<h1>Math Study Lab</h1>
+				<p class="lead">Practice with adaptive math quizzes, instant feedback, step-by-step solutions, and built-in study helpers. Work through each question, ask for hints only when you need them, and keep your progress visible as you go.</p>
+				<div class="hero-ctas">
+					<button class="btn" id="newDeckBtn">New question</button>
+					<button class="btn secondary" id="hintBtn">Need a hint</button>
+					<button class="btn ghost" id="solutionBtn">Show solution</button>
+				</div>
+			</article>
+			<div class="stats-grid">
+				<article class="stat-card">
+					<div class="stat-label">Score</div>
+					<div class="stat-value" id="scoreValue">0</div>
+					<div class="stat-note">Correct answers this session</div>
+				</article>
+				<article class="stat-card">
+					<div class="stat-label">Streak</div>
+					<div class="stat-value" id="streakValue">0</div>
+					<div class="stat-note">Consecutive correct answers</div>
+				</article>
+				<article class="stat-card">
+					<div class="stat-label">Accuracy</div>
+					<div class="stat-value" id="accuracyValue">100%</div>
+					<div class="stat-note">Answer quality so far</div>
+				</article>
+				<article class="stat-card">
+					<div class="stat-label">Solved</div>
+					<div class="stat-value" id="solvedValue">0</div>
+					<div class="stat-note">Questions completed</div>
+				</article>
+			</div>
+		</section>
+
+		<section class="layout">
+			<article class="quiz-card">
+				<div class="quiz-top">
+					<div class="chip" id="modeChip">Mode: Mixed practice</div>
+					<div class="progress" aria-label="Progress"><span id="progressBar"></span></div>
+					<div class="chip" id="difficultyChip">Difficulty: Easy</div>
+				</div>
+
+				<div class="question-stage">
+					<div class="meta-row">
+						<span class="tag" id="topicTag">Arithmetic</span>
+						<span class="tag" id="skillTag">Mental math</span>
+						<span class="tag" id="roundTag">Question 1</span>
+					</div>
+					<p class="question" id="questionText"></p>
+					<div class="answer-row">
+						<input id="answerInput" inputmode="decimal" placeholder="Type your answer here" autocomplete="off" />
+						<button class="btn" id="checkBtn">Check answer</button>
+					</div>
+					<div class="actions">
+						<button class="btn secondary" id="nextBtn">Next question</button>
+						<button class="btn secondary" id="skipBtn">Skip</button>
+						<button class="btn ghost" id="resetBtn">Reset session</button>
+					</div>
+					<div class="message" id="feedbackText">Solve the question, then use hints or solution if you get stuck.</div>
+					<div class="solution-box" id="solutionBox">
+						<strong>Solution</strong>
+						<div id="solutionText"></div>
+					</div>
+				</div>
+			</article>
+
+			<aside class="panel-stack">
+				<section class="side-card">
+					<h2>Study helpers</h2>
+					<p class="helper-text">Use the helper panel to inspect the rule, see a hint, and keep your own notes. This turns the app into a study tool instead of just a quiz screen.</p>
+					<div class="formula-list" id="formulaList"></div>
+				</section>
+
+				<section class="side-card">
+					<h3>Quick calculator</h3>
+					<div class="tiny-grid">
+						<input id="calcA" type="number" placeholder="Number A" />
+						<input id="calcB" type="number" placeholder="Number B" />
+					</div>
+					<div class="tiny-grid">
+						<select id="calcOp">
+							<option value="+" style="color: #000104;">Add</option>
+							<option value="-" style="color: #000104;">Subtract</option>
+							<option value="*" style="color: #000104;">Multiply</option>
+							<option value="/" style="color: #000104;">Divide</option>
+						</select>
+						<button class="btn secondary" id="calcBtn">Compute</button>
+					</div>
+					<div class="solution-box show" id="calcResultBox" style="display:block; margin-top: 2px;">
+						<strong>Result</strong>
+						<div class="result" id="calcResult">Enter two numbers to start.</div>
+					</div>
+				</section>
+
+				<section class="side-card">
+					<h3>Study notes</h3>
+					<textarea id="notesArea" rows="4" placeholder="Write a shortcut, formula, or mistake pattern to remember..."></textarea>
+					<div class="footer-note">Your notes stay in the browser while the page is open.</div>
+				</section>
+
+				<section class="side-card">
+					<h3>Recent questions</h3>
+					<div class="history" id="historyList"></div>
+				</section>
+			</aside>
+		</section>
+	</main>
+    <!-- <hr> -->
+    <footer style="height: 50px; width: 96%; text-align: center; line-height: 50px; background-color: #0c1528; margin: 10px auto; border: 1px solid rgba(255,255,255,0.08); border-radius: 7px;">Design By Shais Ali</footer>
+
+	<script>
+		const formulas = [
+			{
+				title: 'Order of operations',
+				body: 'Solve parentheses first, then exponents, multiplication and division, then addition and subtraction.'
+			},
+			{
+				title: 'Percent shortcut',
+				body: 'Convert a percent to a decimal by dividing by 100. For example, 15% = 0.15.'
+			},
+			{
+				title: 'Area of a rectangle',
+				body: 'Area = length × width. Watch the units: square units for area.'
+			}
+		];
+
+		const topics = {
+			arithmetic: 'Arithmetic',
+			fractions: 'Fractions',
+			percentages: 'Percentages',
+			algebra: 'Algebra',
+			geometry: 'Geometry'
+		};
+
+		const difficultyLabels = ['Easy', 'Medium', 'Hard'];
+
+		const elements = {
+			questionText: document.getElementById('questionText'),
+			answerInput: document.getElementById('answerInput'),
+			feedbackText: document.getElementById('feedbackText'),
+			solutionBox: document.getElementById('solutionBox'),
+			solutionText: document.getElementById('solutionText'),
+			topicTag: document.getElementById('topicTag'),
+			skillTag: document.getElementById('skillTag'),
+			roundTag: document.getElementById('roundTag'),
+			modeChip: document.getElementById('modeChip'),
+			difficultyChip: document.getElementById('difficultyChip'),
+			progressBar: document.getElementById('progressBar'),
+			scoreValue: document.getElementById('scoreValue'),
+			streakValue: document.getElementById('streakValue'),
+			accuracyValue: document.getElementById('accuracyValue'),
+			solvedValue: document.getElementById('solvedValue'),
+			formulaList: document.getElementById('formulaList'),
+			historyList: document.getElementById('historyList'),
+			calcA: document.getElementById('calcA'),
+			calcB: document.getElementById('calcB'),
+			calcOp: document.getElementById('calcOp'),
+			calcBtn: document.getElementById('calcBtn'),
+			calcResult: document.getElementById('calcResult'),
+			notesArea: document.getElementById('notesArea')
+		};
+
+		let state = {
+			current: null,
+			score: 0,
+			solved: 0,
+			streak: 0,
+			asked: 0,
+			correct: 0,
+			history: [],
+			hintShown: false,
+			solutionShown: false,
+			difficulty: 0
+		};
+
+		const rand = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
+		const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
+		const round2 = (value) => Math.round(value * 100) / 100;
+
+		function formatNumber(value) {
+			return Number.isInteger(value) ? String(value) : String(round2(value));
+		}
+
+		function formatAnswer(value) {
+			if (Number.isInteger(value)) return String(value);
+			const rounded = round2(value);
+			return Number.isInteger(rounded) ? String(rounded) : rounded.toString();
+		}
+
+		function makeQuestion() {
+			const difficulty = state.difficulty;
+			const choicePool = difficulty === 0 ? ['arithmetic', 'percentages'] : difficulty === 1 ? ['arithmetic' ,'percentages',  'geometry'] : [ 'percentages',  'geometry'];
+			const type = choicePool[rand(0, choicePool.length - 1)];
+
+			if (type === 'arithmetic') {
+				const a = rand(4 + difficulty * 4, 20 + difficulty * 10);
+				const b = rand(2 + difficulty * 2, 15 + difficulty * 8);
+				const op = ['+', '-', '*'][rand(0, difficulty === 0 ? 1 : 2)];
+				let answer = 0;
+				let text = '';
+				let hint = '';
+				let explanation = '';
+				if (op === '+') {
+					answer = a + b;
+					text = `What is ${a} + ${b}?`;
+					hint = 'Add the tens and ones separately, then combine the result.';
+					explanation = `${a} + ${b} = ${answer}.`;
+				} else if (op === '-') {
+					const high = Math.max(a, b);
+					const low = Math.min(a, b);
+					answer = high - low;
+					text = `What is ${high} - ${low}?`;
+					hint = 'Subtract the smaller number from the larger number.';
+					explanation = `${high} - ${low} = ${answer}.`;
+				} else {
+					answer = a * b;
+					text = `What is ${a} × ${b}?`;
+					hint = 'Break one number into smaller chunks if the product feels large.';
+					explanation = `${a} × ${b} = ${answer}.`;
+				}
+				return { type, topic: topics[type], skill: 'Mental math', question: text, answer, hint, explanation, difficultyLabel: difficultyLabels[difficulty], formula: 'Use place value and basic arithmetic facts to simplify the calculation.' };
+			}
+
+			
+
+			if (type === 'percentages') {
+				const whole = rand(40, 180);
+				const percent = rand(10, 40 + difficulty * 15);
+				const answer = round2(whole * percent / 100);
+				return {
+					type,
+					topic: topics[type],
+					skill: 'Percent of a number',
+					question: `What is ${percent}% of ${whole}?`,
+					answer,
+					hint: 'Turn the percent into a decimal, then multiply.',
+					explanation: `${percent}% = ${round2(percent / 100)}. Multiply ${whole} × ${round2(percent / 100)} to get ${formatAnswer(answer)}.`,
+					difficultyLabel: difficultyLabels[difficulty],
+					formula: 'Percent × whole = part. Convert percent to decimal first.'
+				};
+			}
+
+			
+
+			const length = rand(4, 14 + difficulty * 4);
+			const width = rand(3, 10 + difficulty * 3);
+			const answer = length * width;
+			return {
+				type,
+				topic: topics[type],
+				skill: 'Area formula',
+				question: `A rectangle has length ${length} and width ${width}. What is its area?`,
+				answer,
+				hint: 'Area of a rectangle is length multiplied by width.',
+				explanation: `Area = ${length} × ${width} = ${answer}. Always write square units for area questions.`,
+				difficultyLabel: difficultyLabels[difficulty],
+				formula: 'Rectangle area = length × width.'
+			};
+		}
+
+		function setMessage(text, kind = 'info') {
+			elements.feedbackText.textContent = text;
+			elements.feedbackText.className = `message ${kind}`;
+		}
+
+		function updateStats() {
+			elements.scoreValue.textContent = state.score;
+			elements.streakValue.textContent = state.streak;
+			const accuracy = state.asked ? Math.round((state.correct / state.asked) * 100) : 100;
+			elements.accuracyValue.textContent = `${accuracy}%`;
+			elements.solvedValue.textContent = state.solved;
+			const progress = state.asked ? clamp((state.solved / Math.max(state.asked, 1)) * 100, 0, 100) : 0;
+			elements.progressBar.style.width = `${progress}%`;
+			elements.difficultyChip.textContent = `Difficulty: ${difficultyLabels[state.difficulty]}`;
+		}
+
+		function renderFormulaList() {
+			elements.formulaList.innerHTML = formulas.map((item) => `
+				<div class="formula">
+					<strong>${item.title}</strong>
+					<span>${item.body}</span>
+				</div>
+			`).join('');
+		}
+
+		function renderHistory() {
+			if (!state.history.length) {
+				elements.historyList.innerHTML = '<div class="history-item"><strong>No questions yet</strong>Start solving to build a review trail.</div>';
+				return;
+			}
+			elements.historyList.innerHTML = state.history.slice(-6).reverse().map((item) => `
+				<div class="history-item">
+					<strong>${item.topic} - ${item.result}</strong>
+					<div>${item.question}</div>
+				</div>
+			`).join('');
+		}
+
+		function loadQuestion() {
+			state.current = makeQuestion();
+			state.hintShown = false;
+			state.solutionShown = false;
+			state.asked += 1;
+			elements.questionText.textContent = state.current.question;
+			elements.topicTag.textContent = state.current.topic;
+			elements.skillTag.textContent = state.current.skill;
+			elements.roundTag.textContent = `Question ${state.asked}`;
+			elements.modeChip.textContent = `Mode: ${state.current.type === 'algebra' ? 'Problem solving' : 'Mixed practice'}`;
+			elements.solutionBox.classList.remove('show');
+			elements.solutionText.textContent = '';
+			elements.answerInput.value = '';
+			elements.answerInput.focus();
+			setMessage('Solve the question, then use hints or solution if you get stuck.', 'info');
+			updateStats();
+			updateSolutionPanel();
+		}
+
+		function updateSolutionPanel() {
+			if (!state.current) return;
+			elements.solutionText.innerHTML = `
+				<p style="margin:0 0 10px;">${state.current.explanation}</p>
+				<p style="margin:0; color: var(--muted);"><strong>Answer:</strong> ${formatAnswer(state.current.answer)}</p>
+			`;
+			if (state.solutionShown) {
+				elements.solutionBox.classList.add('show');
+			}
+		}
+
+		function compareAnswer(userValue, expected) {
+			if (Number.isInteger(expected)) return Math.abs(userValue - expected) < 0.0001;
+			return Math.abs(userValue - expected) < 0.01;
+		}
+
+		function checkAnswer() {
+			if (!state.current) return;
+			const raw = elements.answerInput.value.trim();
+			if (!raw) {
+				setMessage('Enter an answer first.', 'bad');
+				elements.answerInput.focus();
+				return;
+			}
+			const userValue = Number(raw);
+			if (Number.isNaN(userValue)) {
+				setMessage('Please enter a numeric answer.', 'bad');
+				return;
+			}
+
+			state.asked += 0;
+			const correct = compareAnswer(userValue, state.current.answer);
+			state.solved += 1;
+			if (correct) {
+				state.score += 1;
+				state.correct += 1;
+				state.streak += 1;
+				state.difficulty = clamp(state.difficulty + (state.streak >= 3 ? 1 : 0), 0, 2);
+				setMessage(`Correct. ${state.current.explanation}`, 'good');
+				state.history.push({ topic: state.current.topic, question: state.current.question, result: 'Correct' });
+			} else {
+				state.streak = 0;
+				state.difficulty = clamp(state.difficulty - 1, 0, 2);
+				setMessage(`Not quite. The correct answer is ${formatAnswer(state.current.answer)}.`, 'bad');
+				state.history.push({ topic: state.current.topic, question: state.current.question, result: 'Review this one' });
+			}
+			updateStats();
+			renderHistory();
+			state.solutionShown = true;
+			updateSolutionPanel();
+			elements.solutionBox.classList.add('show');
+		}
+
+		function showHint() {
+			if (!state.current) return;
+			state.hintShown = true;
+			setMessage(`Hint: ${state.current.hint}`, 'info');
+			state.solutionBox.classList.add('show');
+			state.solutionShown = true;
+			updateSolutionPanel();
+		}
+
+		function showSolution() {
+			if (!state.current) return;
+			state.solutionShown = true;
+			updateSolutionPanel();
+			elements.solutionBox.classList.add('show');
+			setMessage(`Solution shown. ${state.current.hint}`, 'info');
+		}
+
+		function nextQuestion() {
+			loadQuestion();
+		}
+
+		function skipQuestion() {
+			if (!state.current) return;
+			state.streak = 0;
+			state.history.push({ topic: state.current.topic, question: state.current.question, result: 'Skipped' });
+			renderHistory();
+			setMessage(`Skipped. Answer was ${formatAnswer(state.current.answer)}.`, 'info');
+			state.solutionShown = true;
+			updateSolutionPanel();
+			loadQuestion();
+		}
+
+		function resetSession() {
+			state = {
+				current: null,
+				score: 0,
+				solved: 0,
+				streak: 0,
+				asked: 0,
+				correct: 0,
+				history: [],
+				hintShown: false,
+				solutionShown: false,
+				difficulty: 0
+			};
+			updateStats();
+			renderHistory();
+			loadQuestion();
+			setMessage('Session reset. Start a fresh run.', 'info');
+		}
+
+		function runCalculator() {
+			const a = Number(elements.calcA.value);
+			const b = Number(elements.calcB.value);
+			if (Number.isNaN(a) || Number.isNaN(b)) {
+				elements.calcResult.textContent = 'Enter both numbers to calculate.';
+				return;
+			}
+			let result = 0;
+			switch (elements.calcOp.value) {
+				case '+': result = a + b; break;
+				case '-': result = a - b; break;
+				case '*': result = a * b; break;
+				case '/': result = b === 0 ? 'Undefined' : round2(a / b); break;
+			}
+			elements.calcResult.textContent = `${formatNumber(a)} ${elements.calcOp.value} ${formatNumber(b)} = ${result}`;
+		}
+
+		document.getElementById('checkBtn').addEventListener('click', checkAnswer);
+		document.getElementById('nextBtn').addEventListener('click', nextQuestion);
+		document.getElementById('skipBtn').addEventListener('click', skipQuestion);
+		document.getElementById('resetBtn').addEventListener('click', resetSession);
+		document.getElementById('hintBtn').addEventListener('click', showHint);
+		document.getElementById('solutionBtn').addEventListener('click', showSolution);
+		document.getElementById('newDeckBtn').addEventListener('click', nextQuestion);
+		elements.answerInput.addEventListener('keydown', (event) => {
+			if (event.key === 'Enter') checkAnswer();
+		});
+		elements.calcBtn.addEventListener('click', runCalculator);
+		elements.calcA.addEventListener('input', runCalculator);
+		elements.calcB.addEventListener('input', runCalculator);
+		elements.calcOp.addEventListener('change', runCalculator);
+
+		renderFormulaList();
+		renderHistory();
+		updateStats();
+		loadQuestion();
+	</script>
+</body>
+</html>
